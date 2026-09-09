@@ -1,6 +1,7 @@
 const dotenv = require('dotenv')
 dotenv.config()
 
+const path = require('path')
 const express = require('express')
 const cors = require('cors')
 const mongoose = require('mongoose')
@@ -9,8 +10,10 @@ const connectDB = require('./config/db')
 connectDB()
 
 const app = express()
+app.set('trust proxy', 1)
 
 app.use(cors({ origin: ['http://localhost:3000','https://alok-school.vercel.app','https://rajsamand.alokschool.org'] }))
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')))
 app.use((req, res, next) => {
   if (req.headers['content-type']?.includes('multipart/form-data')) return next()
   express.json()(req, res, next)

@@ -4,10 +4,8 @@ const mandatoryDisclosureSchema = new mongoose.Schema(
   {
     title: { type: String, required: false, trim: true },
     file: {
-      fileId: { type: String, required: true },
       fileName: { type: String, required: true },
-      viewLink: { type: String, required: true },
-      directLink: { type: String, required: true },
+      filePath: { type: String, required: true },
     },
     isActive: { type: Boolean, default: true },
   },

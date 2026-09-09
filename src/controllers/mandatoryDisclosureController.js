@@ -1,5 +1,18 @@
+const fs = require('fs')
+const path = require('path')
 const MandatoryDisclosure = require('../models/MandatoryDisclosure')
-const { uploadToDrive, deleteFromDrive } = require('../upload/googleDrive')
+
+const uploadDir = path.join(__dirname, '..', '..', 'uploads', 'mandatory-disclosure')
+
+const buildFileInfo = (req) => ({
+  fileName: req.file.originalname,
+  filePath: req.file.filename,
+})
+
+const removeLocalFile = (filePath) => {
+  if (!filePath) return
+  fs.unlink(path.join(uploadDir, filePath), () => {})
+}
 
 // POST /api/mandatory-disclosure
 const createMandatoryDisclosure = async (req, res) => {
@@ -7,18 +20,12 @@ const createMandatoryDisclosure = async (req, res) => {
     if (!req.file) return res.status(400).json({ message: 'PDF file is required' })
 
     const isActive = req.body.isActive === 'false' ? false : true
-    const uploaded = await uploadToDrive(req.file)
 
     if (isActive) await MandatoryDisclosure.updateMany({}, { isActive: false })
 
     const disclosure = await MandatoryDisclosure.create({
       title: req.body.title?.trim(),
-      file: {
-        fileId: uploaded.fileId,
-        fileName: uploaded.fileName,
-        viewLink: uploaded.viewLink,
-        directLink: uploaded.directLink,
-      },
+      file: buildFileInfo(req),
       isActive,
     })
 
@@ -76,14 +83,8 @@ const updateMandatoryDisclosure = async (req, res) => {
     }
 
     if (req.file) {
-      await deleteFromDrive(disclosure.file.fileId)
-      const uploaded = await uploadToDrive(req.file)
-      updateData.file = {
-        fileId: uploaded.fileId,
-        fileName: uploaded.fileName,
-        viewLink: uploaded.viewLink,
-        directLink: uploaded.directLink,
-      }
+      removeLocalFile(disclosure.file?.filePath)
+      updateData.file = buildFileInfo(req)
     }
 
     const updated = await MandatoryDisclosure.findByIdAndUpdate(req.params.id, updateData, { new: true })
@@ -99,7 +100,7 @@ const deleteMandatoryDisclosure = async (req, res) => {
     const disclosure = await MandatoryDisclosure.findById(req.params.id)
     if (!disclosure) return res.status(404).json({ message: 'Mandatory disclosure not found' })
 
-    await deleteFromDrive(disclosure.file.fileId)
+    removeLocalFile(disclosure.file?.filePath)
     await MandatoryDisclosure.findByIdAndDelete(req.params.id)
     res.json({ message: 'Mandatory disclosure deleted successfully' })
   } catch (err) {
