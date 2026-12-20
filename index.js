@@ -12,7 +12,7 @@ connectDB()
 const app = express()
 app.set('trust proxy', 1)
 
-app.use(cors({ origin: ['http://localhost:3000','https://alok-school.vercel.app','https://rajsamand.alokschool.org'] }))
+app.use(cors({ origin: ['http://localhost:3000','https://alok-school-gray.vercel.app','https://rajsamand.alokschool.org'] }))
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')))
 app.use((req, res, next) => {
   if (req.headers['content-type']?.includes('multipart/form-data')) return next()
